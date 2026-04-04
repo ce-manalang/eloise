@@ -188,6 +188,67 @@ your-project/
 │           └── ...
 ```
 
+## Migrating from GSD
+
+Eloise uses the same `.planning/` structure as GSD. Your existing project state, plans, requirements, and roadmaps work as-is — no data migration needed.
+
+### Steps
+
+1. **Finish any in-progress GSD phase first** (or `/gsd:pause-work`).
+
+2. **Remove GSD's command and agent files:**
+   ```bash
+   rm -rf your-project/.claude/commands/gsd
+   rm -rf your-project/.claude/agents/gsd-*
+   ```
+
+3. **Copy Eloise in:**
+   ```bash
+   cp -r path/to/eloise/.claude/commands/eloise your-project/.claude/commands/
+   cp -r path/to/eloise/.claude/agents/* your-project/.claude/agents/
+   cp path/to/eloise/CLAUDE.md your-project/CLAUDE.md
+   ```
+
+4. **Done.** Your `.planning/` directory is untouched. Run `/eloise:progress` to pick up where you left off.
+
+### What stays the same
+
+- `.planning/` directory — identical structure, fully compatible
+- Workflow stages — discuss → plan → execute → verify → ship
+- File-based state — STATE.md, ROADMAP.md, REQUIREMENTS.md, all the same
+- Git workflow — atomic commits per step, branch management
+
+### What changes
+
+| Before (GSD) | After (Eloise) |
+|---|---|
+| `/gsd:plan-phase 3` | `/eloise:plan-phase 3` |
+| Spawns 1–5 agents per command | Everything runs inline |
+| ~120K–170K tokens per phase | ~3K–8K tokens per phase |
+| 21 agent definitions loaded | 3 lightweight agents |
+| Node.js runtime required | No runtime — just markdown files |
+
+### Command mapping
+
+Every GSD command has an Eloise equivalent with the same name:
+
+```
+/gsd:new-project      → /eloise:new-project
+/gsd:discuss-phase    → /eloise:discuss-phase
+/gsd:plan-phase       → /eloise:plan-phase
+/gsd:execute-phase    → /eloise:execute-phase
+/gsd:verify-work      → /eloise:verify-work
+/gsd:ship             → /eloise:ship
+/gsd:quick            → /eloise:quick
+/gsd:pause-work       → /eloise:pause-work
+/gsd:resume-work      → /eloise:resume-work
+/gsd:debug            → /eloise:debug
+/gsd:docs-update      → /eloise:docs-update
+...
+```
+
+The only GSD commands not ported are GSD-internal ones: `update`, `reapply-patches`, `join-discord`, `set-profile`, and workspace management (`new-workspace`, `list-workspaces`, `remove-workspace`).
+
 ## Requirements
 
 - [Claude Code](https://docs.anthropic.com/en/docs/build-with-claude/claude-code) CLI
